@@ -2,7 +2,6 @@ import { StrictMode, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { DownloadPrompt } from './components/DownloadPrompt';
 import { detectMobileStorePlatform, DOWNLOAD_PATH, STORE_LINKS } from './downloads';
 import './index.css';
 
@@ -44,19 +43,17 @@ function RuntimeFallback({ children }: { children: ReactNode }) {
   return children;
 }
 
-function DownloadPage() {
+function AppWithDownloadRedirect({ redirectDownload }: { redirectDownload: boolean }) {
   useEffect(() => {
+    if (!redirectDownload) return;
+
     const platform = detectMobileStorePlatform();
     if (platform) {
       window.location.replace(STORE_LINKS[platform]);
     }
-  }, []);
+  }, [redirectDownload]);
 
-  return (
-    <main className="app-shell">
-      <DownloadPrompt title="Preuzmi MAHALA aplikaciju" description="Odaberi prodavnicu za svoj telefon." />
-    </main>
-  );
+  return <App />;
 }
 
 const pathname = window.location.pathname.replace(/\/+$/, '');
@@ -65,7 +62,7 @@ const isDownloadPage = pathname === DOWNLOAD_PATH || pathname === '/download';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RuntimeFallback>
-      {isDownloadPage ? <DownloadPage /> : <App />}
+      <AppWithDownloadRedirect redirectDownload={isDownloadPage} />
     </RuntimeFallback>
   </StrictMode>,
 );
